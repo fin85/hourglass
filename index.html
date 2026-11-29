@@ -31,7 +31,7 @@ setupChoices(reset);reset(5);c.onclick=tap;c.onkeydown=e=>{if(e.key==='Enter'||e
 let gx=0,gy=-9.81,ax=0,ay=0,lastMotion=0,motionOn=false;
 const motionButton=document.getElementById('motion');
 const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
-function orient(e){if(e.beta==null||e.gamma==null)return;let b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;gx+=(-9.81*Math.cos(b)*Math.sin(g)-gx)*.25;gy+=(-9.81*Math.sin(b)-gy)*.25;lastMotion=performance.now();}
+function orient(e){if(e.beta==null||e.gamma==null)return;let b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;gx+=(9.81*Math.cos(b)*Math.sin(g)-gx)*.25;gy+=(-9.81*Math.sin(b)-gy)*.25;lastMotion=performance.now();}
 function shake(e){if(e.acceleration?.x==null)return;ax+= (clamp(-e.acceleration.x,22)-ax)*.55;ay+=(clamp(-e.acceleration.y,22)-ay)*.55;lastMotion=performance.now();}
 motionButton.onclick=async()=>{if(motionOn){motionOn=false;window.removeEventListener('deviceorientation',orient);window.removeEventListener('devicemotion',shake);motionButton.textContent='Включить датчики движения';return;}try{if(!isSecureContext)throw Error('Нужен HTTPS');for(const C of [window.DeviceOrientationEvent,window.DeviceMotionEvent])if(typeof C?.requestPermission==='function'&&await C.requestPermission()!=='granted')throw Error('Нет разрешения');window.addEventListener('deviceorientation',orient);window.addEventListener('devicemotion',shake);motionOn=true;motionButton.textContent='Датчики включены';}catch(e){motionButton.textContent=e.message;}};
 
