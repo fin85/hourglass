@@ -1,4 +1,4 @@
-const CACHE='hourglass-v35';
+const CACHE='hourglass-v36';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE));});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hourglass-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request,{cache:'no-store'}).then(async r=>{if(r.ok){const c=await caches.open(CACHE);await c.put('./index.html',r.clone());}return r;}).catch(async()=>await (await caches.open(CACHE)).match('./index.html')||Response.error()));return;}e.respondWith(fetch(e.request).then(async r=>{if(r.ok||r.type==='opaque'){const c=await caches.open(CACHE);await c.put(e.request,r.clone());}return r;}).catch(async()=>await caches.match(e.request)||Response.error()));});
